@@ -28,10 +28,15 @@ const PADROES: { re: RegExp; f: (m: RegExpMatchArray, l: Exclude<Idioma, "pt">) 
       if (l === "es") return `${m[1] ? "Vale solo" : "solo"} la parte en ${isds}${pct ? ` (${pct}% del área ${cid ? "de la ciudad" : "fuera de la ciudad"})` : ""}${m[5] ?? ""}`;
       return `${m[1] ? "केवल यह हिस्सा मान्य: " : "केवल यह हिस्सा: "}${isds}${pct ? ` (${cid ? "शहर के क्षेत्रफल का" : "शहर के बाहर के क्षेत्रफल का"} ${pct}%)` : ""}${m[5] ? "।" : ""}`; } },
   { re: /^Fora de cidade · condado de (.+)$/, f: (m, l) => (l === "en" ? `Outside city limits · ${m[1]} County` : l === "es" ? `Fuera de ciudad · condado de ${m[1]}` : `शहर के बाहर · ${m[1]} County`) },
+  { re: /^Não incorporado – (.+)$/, f: (m, l) => (l === "en" ? `Unincorporated – ${m[1]}` : l === "es" ? `No incorporado – ${m[1]}` : `असंगठित क्षेत्र – ${m[1]}`) },
+  { re: /^condado de (.+)$/, f: (m, l) => (l === "es" ? `condado de ${m[1]}` : `${m[1]} County`) },
   { re: /^Condado de (.+)$/, f: (m, l) => (l === "en" ? `${m[1]} County` : l === "es" ? `Condado de ${m[1]}` : `${m[1]} County`) },
   { re: /^(.+ (?:ISD|CISD|MISD)) e mais (\d+)$/, f: (m, l) => (l === "en" ? `${m[1]} and ${m[2]} more` : l === "es" ? `${m[1]} y ${m[2]} más` : `${m[1]} और ${m[2]} अन्य`) },
 ];
 function porPadrao(k: string, l: Exclude<Idioma, "pt">): string | undefined { for (const p of PADROES) { const m = k.match(p.re); if (m) return p.f(m, l); } return undefined; }
+
+/** Em inglês, os números saem no formato americano: "180.000" → "180,000" e "7,5" → "7.5". Datas e números sem separador não mudam. */
+export const numEn = (s: string) => s.replace(NUM, (m) => (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(m) ? m.replace(/[.,]/g, (c) => (c === "." ? "," : ".")) : /^\d+,\d{1,2}$/.test(m) ? m.replace(",", ".") : m));
 
 /** Traduz um texto da interface. Tenta o texto exato; depois o mesmo texto com os números trocados por marcadores. */
 export function tr(s: string): string {
@@ -41,6 +46,9 @@ export function tr(s: string): string {
   const d = DIC[atual]; let r: string | undefined = d[k];
   if (r === undefined && /\d/.test(k)) { const { chave, nums } = chaveNumerica(k); const t = d[chave]; if (t !== undefined) r = t.replace(/\{(\d+)\}/g, (_, i) => nums[Number(i)] ?? ""); }
   if (r === undefined) r = porPadrao(k, atual);
+  // listas montadas na hora ("a; b; c" ou "a · b"): traduz cada parte
+  if (r === undefined) for (const sep of ["; ", " · "]) if (k.includes(sep)) { const ps = k.split(sep); const ts = ps.map((x) => tr(x)); if (ts.some((x, i) => x !== ps[i])) { r = ts.join(sep); break; } }
+  if (atual === "en") { if (r === undefined) return /\d[.,]\d/.test(s) ? numEn(s) : s; r = numEn(r); }
   if (r === undefined) return s;
   return s.slice(0, s.length - s.trimStart().length) + r + s.slice(s.trimEnd().length);
 }

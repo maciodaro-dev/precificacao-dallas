@@ -6,7 +6,7 @@ import type { Base, DadosEtapa2, DocResp, Faixa3, Lance, Negociacao, Projeto, Qu
 import { indicador } from "../ranking";
 import { fmt } from "../formato";
 import { hoje } from "../estado";
-import { tr } from "../i18n";
+import { idiomaAtual, tr } from "../i18n";
 import { AVISO_LOTE_COMUM, AVISO_OPCAO, AVISO_TRIAGEM, CONDICOES, DOCS, ITENS_TRIAGEM, MOMENTOS, MOTIVOS_DESCARTE, QUEM_PAGA, RESPOSTAS, SITUACOES_DOC, SITUACOES_NEG } from "./catalogo";
 import { FONTE_TITULO, ROTULO_PRECO, ROTULO_TRIAGEM, argumentos, avistaXfinanciado, docsDe, opcaoCurta, pendencias, progresso, refVelha, resumoTerreno, vencimentos, verificarPrimeiro, type ResumoTerreno } from "./calculo";
 
@@ -56,15 +56,15 @@ type Comum = { base: Base; projeto: Projeto; alterar: (m: Partial<Projeto>) => v
 /** Terreno de exemplo: dados fictícios, só para testar o fluxo de ponta a ponta. */
 function terrenoExemplo(p: Projeto): Terreno {
   const dia = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); const ok = (n: number) => ({ situacao: "recebido_ok" as const, data: dia(n) });
-  return { terreno_id: "T-exemplo" + Date.now().toString(36), unidade_id: p.unidade_eleita_id ?? "", endereco: "EXEMPLO — 123 Example St", parcel_id: "R-000000 (fictício)", acres: 0.25, preco_pedido: 180000, isd_id_proprio: null, mud_pid: null, isencao_agricola: false, status: "candidato",
-    e2: { exemplo: true, condado: "Collin", tamanho_sqft: 10890, valor_cadastro: 150000, dentro_cidade: true, isd_nome: "ISD de exemplo", loteamento: "Loteamento de exemplo", zoneamento: "SF-10", agua_esgoto: "rede", informado: ["tudo"],
-      observacoes: "Terreno de exemplo. Todos os dados são fictícios.", oferta: 170000, sinal: 1700, taxa_opcao: 250,
+  return { terreno_id: "T-exemplo" + Date.now().toString(36), unidade_id: p.unidade_eleita_id ?? "", endereco: tr("EXEMPLO — 123 Example St"), parcel_id: tr("R-000000 (fictício)"), acres: 0.25, preco_pedido: 180000, isd_id_proprio: null, mud_pid: null, isencao_agricola: false, status: "candidato",
+    e2: { exemplo: true, condado: "Collin", tamanho_sqft: 10890, valor_cadastro: 150000, dentro_cidade: true, isd_nome: tr("ISD de exemplo"), loteamento: tr("Loteamento de exemplo"), zoneamento: "SF-10", agua_esgoto: "rede", informado: ["tudo"],
+      observacoes: tr("Terreno de exemplo. Todos os dados são fictícios."), oferta: 170000, sinal: 1700, taxa_opcao: 250,
       pagamento: { forma: "financiado", entrada: 34000, juros_aa_pct: 7.5, parcelas: 180 },
-      negociacao: { situacao: "sob_contrato", historico: [{ id: "L-1", data: dia(-9), tipo: "oferta", valor: 165000, obs: "primeira oferta" }, { id: "L-2", data: dia(-7), tipo: "contraproposta", valor: 175000 }, { id: "L-3", data: dia(-5), tipo: "oferta", valor: 170000, obs: "aceita" }],
+      negociacao: { situacao: "sob_contrato", historico: [{ id: "L-1", data: dia(-9), tipo: "oferta", valor: 165000, obs: tr("primeira oferta") }, { id: "L-2", data: dia(-7), tipo: "contraproposta", valor: 175000 }, { id: "L-3", data: dia(-5), tipo: "oferta", valor: 170000, obs: tr("aceita") }],
         periodo_opcao_dias: 10, fim_opcao: dia(5), data_fechamento: dia(30), condicoes: ["Sujeito a survey", "Sujeito a financiamento"], paga_titulo: "comprador", paga_survey: "comprador" },
       documentos: { zoneamento_carta: ok(-12), plat: ok(-12), alagamento_det: { situacao: "pedido", data: dia(-4) }, agua_esgoto_disp: ok(-10), impostos: ok(-10), minerais: { situacao: "nao_pedido" }, contrato: ok(-5), sinal_comprovante: ok(-3),
         title_commitment: { situacao: "pedido", data: dia(-4) }, survey: { situacao: "pedido", data: dia(-4) },
-        restricoes_hoa: { situacao: "recebido_problema", data: dia(-2), nota: "HOA exige aprovação do projeto (fictício)." }, solo: { situacao: "nao_pedido" } },
+        restricoes_hoa: { situacao: "recebido_problema", data: dia(-2), nota: tr("HOA exige aprovação do projeto (fictício).") }, solo: { situacao: "nao_pedido" } },
       triagem: { restricoes: { resposta: null, origem: "usuario", custo: { min: 500, provavel: 1500, max: 3000 } } } } };
 }
 
@@ -186,7 +186,7 @@ function BlocoPreco({ t, r, mudarT, mudarE, base, projeto }: { t: Terreno; r: Re
   </section>;
 }
 function SemValor({ r }: { r: ResumoTerreno }) {
-  return r.semValor.length === 0 ? null : <div className="aviso incompleto"><b>Este total está incompleto.</b> Ficaram sem valor, por não haver fonte publicada nem valor informado por você:<ul>{r.semValor.map((s) => <li key={s}>{s.includes(": ") ? <>{s.split(": ")[0]}: {s.split(": ").slice(1).join(": ")}</> : s}</li>)}</ul></div>;
+  return r.semValor.length === 0 ? null : <div className="aviso incompleto"><b>Este total está incompleto.</b> Ficaram sem valor, por não haver fonte publicada nem valor informado por você:<ul>{r.semValor.map((s) => <li key={s}>{s.startsWith("custo de resolver: ") ? <>custo de resolver: {s.slice(19)}</> : s}</li>)}</ul></div>;
 }
 
 /** b) FINANCIAMENTO */
@@ -267,7 +267,7 @@ function BlocoNegociacao({ t, r, mudarE, base }: { t: Terreno; r: ResumoTerreno;
 
 /** d) DOCUMENTOS (CHECKLIST): substitui a triagem. Uma lista única, por momento. */
 function BlocoDocumentos({ t, r, mudarE, base, projeto }: { t: Terreno; r: ResumoTerreno; mudarE: Comum["mudarE"]; base: Base; projeto: Projeto }) {
-  const e = t.e2 ?? {}; const id = t.terreno_id; const ds = docsDe(t); const pg = progresso(t); const [lingua, setLingua] = useState<"pt" | "en">("pt"); const [copiado, setCopiado] = useState(false); const txt = pendencias(t, lingua);
+  const e = t.e2 ?? {}; const id = t.terreno_id; const ds = docsDe(t); const pg = progresso(t); const [lingua, setLingua] = useState<"pt" | "en">(idiomaAtual() === "pt" ? "pt" : "en"); const [copiado, setCopiado] = useState(false); const txt = pendencias(t, lingua);
   const md = (d: string, m: Partial<DocResp>) => mudarE(id, { documentos: { ...e.documentos, [d]: { situacao: "nao_pedido", ...e.documentos?.[d], ...m } } });
   const custo = (item: string, f: Faixa3 | undefined) => mudarE(id, { triagem: { ...e.triagem, [item]: { resposta: null, ...e.triagem?.[item], custo: f, origem: "usuario", data: hoje() } } });
   const alag = projeto.unidade_eleita_id ? indicador(base, {}, projeto.unidade_eleita_id, "c25|pct_area_sfha") : null; const prox = vencimentos(t, hoje())[0];
@@ -372,18 +372,20 @@ function Resumo({ base, projeto, ir }: Comum) {
 /** Planilha da etapa 2: comparação, linhas de custo, triagem e avisos. Só dados do próprio projeto. */
 function exportar(base: Base, p: Projeto) {
   const ts = p.terrenos; const rs = ts.map((t) => resumoTerreno(base, p, t)); const wb = XLSX.utils.book_new(); type L = Record<string, string | number | null>;
-  const comp: L[] = ts.map((t, k) => { const r = rs[k]; return { terreno: nomeT(t), situacao: t.status, condado: t.e2?.condado ?? "", acres: t.acres, preco_em_uso: r.preco?.valor ?? null, tipo_do_preco: r.preco ? ROTULO_PRECO[r.preco.tipo] : "sem preço",
+  // no idioma da tela: cabeçalhos e textos fixos passam pela tradução; o que o dono digitou fica como está
+  const folha = (ls: L[], nome: string) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ls.map((l) => Object.fromEntries(Object.entries(l).map(([k, v]) => [tr(k.replace(/_/g, " ")), typeof v === "string" ? tr(v) : v])))), tr(nome));
+  const comp: L[] = ts.map((t, k) => { const r = rs[k]; return { terreno: nomeT(t), situacao: t.status as string, condado: t.e2?.condado ?? "", acres: t.acres, preco_em_uso: r.preco?.valor ?? null, tipo_do_preco: r.preco ? ROTULO_PRECO[r.preco.tipo] : "sem preço",
     aquisicao_min: r.aquisicao.min, aquisicao_provavel: r.aquisicao.provavel, aquisicao_max: r.aquisicao.max, risco_confirmado_provavel: r.riscoConfirmado.provavel, exposicao_nao_verificada_max: r.exposicao.max,
     com_risco_min: r.comRisco.min, com_risco_provavel: r.comRisco.provavel, com_risco_max: r.comRisco.max, negociacao: sitNeg(t), checklist: `${progresso(t).feitos} de ${progresso(t).total}`, fim_opcao: t.e2?.negociacao?.fim_opcao ?? "", data_fechamento: t.e2?.negociacao?.data_fechamento ?? "", risco: ROTULO_TRIAGEM[r.resultado], itens_a_verificar: r.naoVerificados, linhas_sem_valor: r.semValor.join("; "),
     parcela_mensal: r.financiamento?.parcela ?? null, total_de_juros: r.financiamento?.totalJuros ?? null, motivo_descarte: t.e2?.descarte ? `${t.e2.descarte.motivo} ${t.e2.descarte.texto}`.trim() : "", exemplo_ficticio: t.e2?.exemplo ? "sim" : "" }; });
-  const custos: L[] = ts.flatMap((t, k) => rs[k].linhas.filter((l) => l.aplica).map((l) => ({ terreno: nomeT(t), linha: l.linha.nome, min: l.valor?.min ?? null, provavel: l.valor?.provavel ?? null, max: l.valor?.max ?? null, origem: l.origem, soma_ao_total: l.linha.naoSoma ? "não: abatido do preço" : l.aParte ? "não: " + l.aParte : "sim", confianca: l.ref?.confianca ?? "", regra_do_provavel: l.ref?.regra ?? "",
+  const custos: L[] = ts.flatMap((t, k) => rs[k].linhas.filter((l) => l.aplica).map((l) => ({ terreno: nomeT(t), linha: l.linha.nome, min: l.valor?.min ?? null, provavel: l.valor?.provavel ?? null, max: l.valor?.max ?? null, origem: l.origem, soma_ao_total: l.linha.naoSoma ? "não: abatido do preço" : l.aParte ? tr("não:") + " " + tr(l.aParte) : "sim", confianca: l.ref?.confianca ?? "", regra_do_provavel: l.ref?.regra ?? "",
     fonte: l.ref ? l.ref.fontes.map((f) => f.url).join(" ; ") : l.linha.id === "titulo" ? FONTE_TITULO.url : "", data_da_fonte: l.ref?.data ?? (l.linha.id === "titulo" ? FONTE_TITULO.data : "") })));
   const tri: L[] = ts.flatMap((t, k) => rs[k].itens.map((i) => ({ terreno: nomeT(t), item: i.item.nome, resposta: RESPOSTAS.find((o) => o.v === i.resposta)!.rotulo, pode_inviabilizar: i.inviabiliza ? "sim" : "",
     custo_min: i.custo?.min ?? null, custo_provavel: i.custo?.provavel ?? null, custo_max: i.custo?.max ?? null, origem_do_custo: i.origemCusto, documentos_que_respondem: DOCS.filter((d) => d.itens.includes(i.item.id)).map((d) => d.nome).join("; ") })));
   const docs: L[] = ts.flatMap((t) => docsDe(t).map((d) => ({ terreno: nomeT(t), momento: MOMENTOS.find((m) => m.id === d.doc.momento)!.nome, documento: d.doc.nome, nome_em_ingles: d.doc.en, situacao: SITUACOES_DOC.find((x) => x.v === d.r.situacao)!.rotulo, data: d.r.data ?? "", anotacao: d.r.nota ?? "", quem_fornece: d.doc.quem })));
   const neg: L[] = ts.flatMap((t) => (t.e2?.negociacao?.historico ?? []).map((l) => ({ terreno: nomeT(t), data: l.data, tipo: l.tipo === "oferta" ? "minha oferta" : "contraproposta do vendedor", valor: l.valor, observacao: l.obs ?? "" })));
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(comp), "Comparação"); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(custos), "Custos de aquisição"); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(docs), "Documentos"); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(tri), "Risco"); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(neg), "Negociação");
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([{ aviso: "Groundwork · Dallas–Fort Worth · Etapa 2, Aquisição do terreno" }, { aviso: AVISO_TRIAGEM }, { aviso: "O preço em uso é o registrado pelo dono do projeto (preço anunciado, oferta ou preço fechado). Estimativas de referência são faixas publicadas, com fonte; não são valores oficiais." },
-    { aviso: "Esta planilha é apoio à decisão. Não é recomendação de investimento nem avaliação de imóvel." }, { aviso: "Groundwork, by CSD Tools. CSD Tools é a linha de ferramentas da CSD Strategy. CSD Strategy is a d/b/a of Green to suit LLC." }]), "Aviso");
+  folha(comp, "Comparação"); folha(custos, "Custos de aquisição"); folha(docs, "Documentos"); folha(tri, "Risco"); folha(neg, "Negociação");
+  folha([{ aviso: "Groundwork · Dallas–Fort Worth · Etapa 2, Aquisição do terreno" }, { aviso: AVISO_TRIAGEM }, { aviso: "O preço em uso é o registrado pelo dono do projeto (preço anunciado, oferta ou preço fechado). Estimativas de referência são faixas publicadas, com fonte; não são valores oficiais." },
+    { aviso: "Esta planilha é apoio à decisão. Não é recomendação de investimento nem avaliação de imóvel." }, { aviso: "Groundwork, by CSD Tools. CSD Tools é a linha de ferramentas da CSD Strategy. CSD Strategy is a d/b/a of Green to suit LLC." }], "Aviso");
   XLSX.writeFile(wb, `groundwork_${p.nome.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w-]+/g, "_")}_etapa2_${hoje()}.xlsx`);
 }
