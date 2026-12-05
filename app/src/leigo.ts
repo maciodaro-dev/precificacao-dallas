@@ -1,6 +1,7 @@
 // Modo guiado (no código, "leigo"): perguntas em linguagem do dia a dia que são traduzidas em parâmetros do motor pelas regras de src/config/regrasLeigo.json.
 import type { ParamResp, Peso, Projeto, RespostasLeigo } from "./tipos";
 import { PARAMS, PRECOS, pesoPadrao } from "./parametros";
+import { tr } from "./i18n";
 import regras from "./config/regrasLeigo.json";
 
 export interface Pergunta { id: string; n: number; texto: string; ajuda: string; opcoes: { rotulo: string; valor: string; apoio?: string }[]; padrao: string; obrigatoria?: boolean; so_se?: (r: RespostasLeigo) => boolean }
@@ -67,8 +68,10 @@ export function projetoDoLeigo(resp: RespostasLeigo, pr: Projeto): Partial<Proje
 }
 export function resumo(resp: RespostasLeigo, faixa: string): string {
   const r = { ...RESPOSTAS_PADRAO, ...resp }; const casas = { "1": "1 casa", "2a4": "2 a 4 casas", "5a10": "5 a 10 casas", mais10: "mais de 10 casas" }[r.casas!];
-  return `Você quer investir ${faixa} no terreno para construir ${casas}${r.casas !== "1" ? (r.construcao === "sequencia" ? ", uma de cada vez" : ", todas ao mesmo tempo") : ""}, e vender cada uma por ${PRECOS[r.preco ?? 1].rotulo}. `
-    + `${r.vender_rapido ? "Precisa vender rápido" : "Pode esperar para vender"}, ${r.valorizacao ? "aceita apostar na valorização da região" : "não quer depender de valorização"}, `
-    + `${r.comecar_logo ? "quer começar a obra logo" : "aceita esperar a aprovação da prefeitura para pagar menos"}, ${r.agua_esgoto ? "exige água e esgoto da cidade" : "aceita poço e fossa"} `
-    + `e ${r.escola ? "o comprador exige escola bem avaliada" : "a escola não é decisiva"}.`;
+  // montada por partes para poder ser traduzida; em português o resultado é a mesma frase de sempre
+  const P = (x: string) => tr(x); const mai = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+  return `${P("Você quer investir")} ${P(faixa)} ${P("no terreno para construir")} ${P(casas!)}${r.casas !== "1" ? P(r.construcao === "sequencia" ? ", uma de cada vez" : ", todas ao mesmo tempo") : ""}${P(", e vender cada uma por")} ${P(PRECOS[r.preco ?? 1].rotulo)}. `
+    + `${mai(P(r.vender_rapido ? "precisa vender rápido" : "pode esperar para vender"))}, ${P(r.valorizacao ? "aceita apostar na valorização da região" : "não quer depender de valorização")}, `
+    + `${P(r.comecar_logo ? "quer começar a obra logo" : "aceita esperar a aprovação da prefeitura para pagar menos")}, ${P(r.agua_esgoto ? "exige água e esgoto da cidade" : "aceita poço e fossa")} `
+    + `${P("e")} ${P(r.escola ? "o comprador exige escola bem avaliada" : "a escola não é decisiva")}.`;
 }

@@ -7,7 +7,7 @@ export const Fragment = R.Fragment;
 const ATRIBUTOS = ["title", "placeholder", "aria-label", "alt"];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function traduzirProps(type: unknown, props: any): any {
-  if (typeof type !== "string" || !props || type === "script" || type === "style") return props;
+  if ((typeof type !== "string" && type !== R.Fragment) || !props || type === "script" || type === "style") return props;
   let p = props; const c = props.children;
   if (typeof c === "string") p = { ...p, children: tr(c) };
   else if (Array.isArray(c) && c.some((x) => typeof x === "string")) p = { ...p, children: c.map((x) => (typeof x === "string" ? tr(x) : x)) };
