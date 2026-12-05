@@ -29,6 +29,7 @@ const PADROES: { re: RegExp; f: (m: RegExpMatchArray, l: Exclude<Idioma, "pt">) 
       return `${m[1] ? "केवल यह हिस्सा मान्य: " : "केवल यह हिस्सा: "}${isds}${pct ? ` (${cid ? "शहर के क्षेत्रफल का" : "शहर के बाहर के क्षेत्रफल का"} ${pct}%)` : ""}${m[5] ? "।" : ""}`; } },
   { re: /^Fora de cidade · condado de (.+)$/, f: (m, l) => (l === "en" ? `Outside city limits · ${m[1]} County` : l === "es" ? `Fuera de ciudad · condado de ${m[1]}` : `शहर के बाहर · ${m[1]} County`) },
   { re: /^Não incorporado – (.+)$/, f: (m, l) => (l === "en" ? `Unincorporated – ${m[1]}` : l === "es" ? `No incorporado – ${m[1]}` : `असंगठित क्षेत्र – ${m[1]}`) },
+  { re: /^condado de (.+)$/, f: (m, l) => (l === "es" ? `condado de ${m[1]}` : `${m[1]} County`) },
   { re: /^Condado de (.+)$/, f: (m, l) => (l === "en" ? `${m[1]} County` : l === "es" ? `Condado de ${m[1]}` : `${m[1]} County`) },
   { re: /^(.+ (?:ISD|CISD|MISD)) e mais (\d+)$/, f: (m, l) => (l === "en" ? `${m[1]} and ${m[2]} more` : l === "es" ? `${m[1]} y ${m[2]} más` : `${m[1]} और ${m[2]} अन्य`) },
 ];

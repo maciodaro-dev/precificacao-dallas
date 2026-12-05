@@ -1585,5 +1585,20 @@
 "valor de construção declarado no permit (sem terreno); costuma subestimar o custo real": "construction value declared on the permit (land not included); usually understates the real cost",
 "ACS {0} anos {1}–{2}, por setor censitário (renda da fatia)": "ACS {0}-year {1}–{2}, by census tract (income for this part)",
 "ACS {0}-{1}, nível cidade inteira; margem de erro ±{2}": "ACS {0}-{1}, citywide; margin of error ±{2}",
-"custo de resolver:": "cost to fix:"
+"custo de resolver:": "cost to fix:",
+"ACS {0} anos {1}–{2} ({3}-{4}-{5})": "ACS {0}-year {1}–{2} ({3}-{4}-{5})",
+"ACS {0} anos {1}–{2}, por setor censitário (renda da fatia) ({3}-{4}-{5})": "ACS {0}-year {1}–{2}, by census tract (income for this part) ({3}-{4}-{5})",
+"SB {0} e HB {1} ({2}ª legislatura) + população {3} ({4}-{5}-{6})": "SB {0} and HB {1} ({2}th Legislature) + {3} population ({4}-{5}-{6})",
+"cálculo da ferramenta ({0}-{1}-{2})": "Groundwork calculation ({0}-{1}-{2})",
+"ZHVI por cidade ({0}-{1}-{2})": "ZHVI by city ({0}-{1}-{2})",
+"Roteamento OSRM / OpenStreetMap ({0}-{1}-{2})": "OSRM / OpenStreetMap routing ({0}-{1}-{2})",
+"custo de dividir a terra em lotes": "cost to subdivide the land into lots",
+"obra pública prevista na região": "public works planned nearby",
+"pouca concorrência de grandes construtoras": "little competition from big builders",
+"rapidez para vender a casa": "how fast homes sell",
+"segurança": "safety",
+"seguro da casa": "home insurance",
+"tempo de aprovação na prefeitura": "city approval time",
+"água e esgoto da cidade": "city water and sewer",
+"Acima de {0}% o terreno pesa demais no preço da casa: reduza o investimento no terreno, aumente o nº de casas ou suba o preço de venda.": "Above {0}%, the land is too big a share of the home price: spend less on the land, build more homes, or raise the sale price."
 }
